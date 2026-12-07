@@ -5,3 +5,6 @@ build/
 pgdata/
 npm-debug.log*
 .DS_Store
+# Protect environment secrets
+.env.*
+!.env.example
