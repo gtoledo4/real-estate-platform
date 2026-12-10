@@ -8,3 +8,7 @@ npm-debug.log*
 # Protect environment secrets
 .env.*
 !.env.example
+# Playwright generated files
+client/test-results/
+client/playwright-report/
+client/playwright/.cache/

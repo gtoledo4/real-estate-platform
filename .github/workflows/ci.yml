@@ -1,0 +1,74 @@
+name: Production Build & Accessibility CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  build-and-audit:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 2. Create CI Environment File
+        run: |
+          cat << 'ENVEOF' > .env
+          NODE_ENV=production
+          POSTGRES_USER=ci_admin
+          POSTGRES_PASSWORD=ci_test_password_123
+          POSTGRES_DB=real_estate_ci
+          POSTGRES_PORT=5432
+          DATABASE_URL=postgres://ci_admin:ci_test_password_123@db:5432/real_estate_ci
+          PORT=5000
+          CLIENT_PORT=80
+          FRONTEND_URL=http://localhost
+          ADMIN_API_KEY=ci_dummy_admin_key
+          ENVEOF
+
+      - name: 3. Set Up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 4. Install Client Dependencies
+        working-directory: ./client
+        run: npm ci
+
+      - name: 5. Run Automated Linting
+        working-directory: ./client
+        run: npm run lint
+
+      - name: 6. Build and Boot Production Docker Stack
+        run: docker compose -f docker-compose.prod.yml up --build -d
+
+      - name: 7. Wait for API Health Check
+        run: |
+          echo "Waiting for API to become healthy..."
+          for i in {1..30}; do
+            if curl -fsS http://localhost:5000/health | jq -e '.status == "healthy"' > /dev/null; then
+              echo "API is healthy!"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "API failed to start in time"
+          docker compose -f docker-compose.prod.yml logs
+          exit 1
+
+      - name: 8. Install Playwright Chromium
+        working-directory: ./client
+        run: npx playwright install --with-deps chromium
+
+      - name: 9. Run Automated Accessibility Tests
+        working-directory: ./client
+        env:
+          TEST_BASE_URL: http://localhost
+        run: npm run test:a11y
+
+      - name: 10. Tear Down Containers
+        if: always()
+        run: docker compose -f docker-compose.prod.yml down -v
