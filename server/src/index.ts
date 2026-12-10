@@ -4,6 +4,9 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import { Pool } from 'pg';
+import { timingSafeEqual } from 'node:crypto';
+import { ingestionQueue } from './ingestion/queue';
+import { ingestionWorker } from './ingestion/worker';
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -193,6 +196,68 @@ app.get('/api/sponsors', async (_req: Request, res: Response) => {
   }
 });
 
+// Protected admin ingestion endpoint
+app.post('/api/admin/trigger-sync', async (
+  req: Request,
+  res: Response
+) => {
+  const expectedKey = process.env.ADMIN_API_KEY;
+  const providedKey = req.get('x-admin-api-key');
+
+  // Fail safely if the admin key is not configured
+  if (!expectedKey) {
+    console.error('[Admin] ADMIN_API_KEY is not configured');
+
+    return res.status(503).json({
+      error: 'Admin service unavailable'
+    });
+  }
+
+  // Reject requests without an API key
+  if (!providedKey) {
+    return res.status(401).json({
+      error: 'Unauthorized'
+    });
+  }
+
+  const expectedBuffer = Buffer.from(expectedKey);
+  const providedBuffer = Buffer.from(providedKey);
+
+  // Secure API key comparison
+  if (
+    expectedBuffer.length !== providedBuffer.length ||
+    !timingSafeEqual(expectedBuffer, providedBuffer)
+  ) {
+    return res.status(401).json({
+      error: 'Unauthorized'
+    });
+  }
+
+  try {
+    const job = await ingestionQueue.add('sync-properties', {
+      triggeredAt: new Date().toISOString()
+    });
+
+    console.log(
+      `[Admin] Ingestion job ${job.id} queued`
+    );
+
+    return res.status(202).json({
+      message: 'Ingestion job queued successfully',
+      jobId: job.id,
+      status: 'queued'
+    });
+
+  } catch (error) {
+    console.error('[Admin] Failed to enqueue ingestion job:', error);
+
+    return res.status(503).json({
+      error: 'Ingestion service temporarily unavailable'
+    });
+  }
+});
+
+
 // Centralized error handling
 app.use((
   err: Error & { status?: number },
@@ -225,7 +290,45 @@ app.use((
   });
 });
 
+
 // Start server
-app.listen(port, () => {
+const server = app.listen(port, () => {
   console.log(`Server running on port ${port}`);
+  console.log('[Ingestion] Worker initialized');
+});
+
+// Graceful shutdown
+let shuttingDown = false;
+
+async function shutdown(signal: string) {
+  if (shuttingDown) {
+    return;
+  }
+
+  shuttingDown = true;
+
+  console.log(`[Server] Received ${signal}. Shutting down.`);
+
+  server.close();
+
+  try {
+    await ingestionWorker.close();
+    await ingestionQueue.close();
+    await pool.end();
+
+    console.log('[Server] Shutdown complete');
+    process.exit(0);
+
+  } catch (error) {
+    console.error('[Server] Shutdown error:', error);
+    process.exit(1);
+  }
+}
+
+process.on('SIGTERM', () => {
+  void shutdown('SIGTERM');
+});
+
+process.on('SIGINT', () => {
+  void shutdown('SIGINT');
 });

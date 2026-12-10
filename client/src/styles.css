@@ -1,0 +1,412 @@
+
+/* Global styles */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f8fafc;
+  color: #1e293b;
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.6;
+}
+
+button,
+select {
+  font: inherit;
+}
+
+button,
+select,
+a {
+  touch-action: manipulation;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: #1d4ed8;
+}
+
+/* Accessible keyboard focus */
+
+:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 4px;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  z-index: 1000;
+  padding: 12px 20px;
+  background: #ffffff;
+  color: #1e3a8a;
+  font-weight: bold;
+  border-radius: 6px;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* Header */
+
+.site-header {
+  background: #172554;
+  color: #ffffff;
+  padding: 32px 20px;
+}
+
+.header-content {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.site-header h1 {
+  margin: 0 0 8px;
+  font-size: 2rem;
+}
+
+.site-header p {
+  margin: 6px 0;
+}
+
+.favorite-count {
+  font-weight: bold;
+  color: #dbeafe;
+}
+
+/* Main content */
+
+.main-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+/* Search filters */
+
+.search-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 20px;
+  margin-bottom: 24px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 180px;
+  gap: 6px;
+}
+
+.filter-field label {
+  font-weight: bold;
+}
+
+.filter-field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px;
+  background: #ffffff;
+  color: #1e293b;
+  border: 1px solid #64748b;
+  border-radius: 6px;
+}
+
+.search-button,
+.reset-button,
+.retry-button,
+.favorite-button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-weight: bold;
+}
+
+.search-button {
+  background: #1e40af;
+  color: #ffffff;
+  border: 1px solid #1e40af;
+}
+
+.search-button:hover {
+  background: #1e3a8a;
+}
+
+.reset-button {
+  background: #ffffff;
+  color: #334155;
+  border: 1px solid #64748b;
+}
+
+.reset-button:hover {
+  background: #f1f5f9;
+}
+
+/* Sponsored content */
+
+.sponsor-banner {
+  padding: 20px;
+  margin-bottom: 28px;
+  background: #eff6ff;
+  border: 1px solid #93c5fd;
+  border-radius: 10px;
+}
+
+.sponsor-label {
+  margin: 0 0 12px;
+  color: #334155;
+  font-size: 0.875rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.sponsor-details {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.sponsor-logo {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.sponsor-text {
+  flex: 1 1 220px;
+}
+
+.sponsor-text h2 {
+  margin: 0 0 6px;
+  font-size: 1.25rem;
+}
+
+.sponsor-text p {
+  margin: 0 0 12px;
+}
+
+.sponsor-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 16px;
+  background: #1e40af;
+  color: #ffffff;
+  border-radius: 6px;
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.sponsor-cta:hover {
+  background: #1e3a8a;
+}
+
+/* Responsive property grid */
+
+.property-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 20px;
+}
+
+/* Property cards */
+
+.property-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+/* Maintain 16:9 dimensions even when images fail */
+
+.property-image-container {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #e2e8f0;
+}
+
+.property-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.property-card-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 18px;
+}
+
+.property-price {
+  margin: 0 0 8px;
+  color: #166534;
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.property-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.2rem;
+  line-height: 1.4;
+}
+
+.property-address {
+  margin: 0 0 16px;
+  color: #475569;
+}
+
+.property-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 0;
+  margin: 0 0 16px;
+  list-style: none;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.property-specs li {
+  font-size: 0.9rem;
+}
+
+/* Favorite toggle */
+
+.favorite-button {
+  width: 100%;
+  margin-top: auto;
+  background: #ffffff;
+  color: #334155;
+  border: 1px solid #64748b;
+}
+
+.favorite-button:hover {
+  background: #f1f5f9;
+}
+
+.favorite-button.active {
+  background: #fce7f3;
+  color: #9d174d;
+  border-color: #9d174d;
+}
+
+/* Accessible service error alert */
+
+.error-alert {
+  margin: 20px 0;
+  padding: 20px;
+  background: #fef2f2;
+  color: #991b1b;
+  border: 2px solid #f87171;
+  border-radius: 8px;
+}
+
+.error-alert h3 {
+  margin: 0 0 8px;
+}
+
+.error-alert p {
+  margin: 0 0 16px;
+}
+
+.retry-button {
+  background: #991b1b;
+  color: #ffffff;
+  border: 1px solid #991b1b;
+}
+
+.retry-button:hover {
+  background: #7f1d1d;
+}
+
+/* Loading and empty states */
+
+[role="status"] {
+  color: #475569;
+  font-weight: 500;
+}
+
+.empty-state {
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  text-align: center;
+}
+
+/* Footer */
+
+.site-footer {
+  padding: 24px 20px;
+  background: #172554;
+  color: #ffffff;
+  text-align: center;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+/* Tablet layout */
+
+@media (max-width: 900px) {
+  .property-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile layout */
+
+@media (max-width: 600px) {
+  .property-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .search-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-field {
+    flex: auto;
+  }
+
+  .site-header h1 {
+    font-size: 1.6rem;
+  }
+
+  .search-button,
+  .reset-button {
+    width: 100%;
+  }
+
+  .main-container {
+    padding: 16px;
+  }
+}
