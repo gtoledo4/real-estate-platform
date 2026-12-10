@@ -77,7 +77,7 @@ export default function PropertyCard({
         <button
           type="button"
           className={`favorite-button ${isFavorite ? 'active' : ''}`}
-          aria-label={`Save ${property.address.street} to favorites`}
+          aria-label={`${isFavorite ? 'Saved' : 'Save Favorite'}: ${property.address.street}`}
           aria-pressed={isFavorite}
           onClick={() => onToggleFavorite(property.id)}
         >
